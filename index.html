@@ -1,0 +1,1833 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>متجر النخبة للشحن الرقمي | ألعاب وبرامج تواصل وبطاقات</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cairo & Tajawal -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            cairo: ['Cairo', 'Tajawal', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              950: '#070b14',
+              900: '#0b1120',
+              800: '#111827',
+              700: '#162032',
+              600: '#1e293b',
+            },
+            emerald: {
+              400: '#34d399',
+              500: '#10b981',
+              600: '#059669',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * {
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background-color: #0b1120;
+      color: #f8fafc;
+      padding-bottom: 84px;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b1120;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #10b981;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .glass-header {
+      background: rgba(11, 17, 32, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .card-hover {
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      border-color: rgba(16, 185, 129, 0.5);
+      box-shadow: 0 10px 25px -5px rgba(16, 185, 129, 0.12);
+    }
+    .modal-backdrop {
+      background: rgba(7, 11, 20, 0.78);
+      backdrop-filter: blur(6px);
+    }
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-slide-up {
+      animation: slideUp 0.25s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.97); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen overflow-x-hidden">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[100] hidden items-center gap-2 bg-emerald-500 text-navy-950 font-bold px-5 py-3 rounded-2xl shadow-2xl shadow-emerald-500/30 text-sm whitespace-nowrap">
+    <i class="fa-solid fa-circle-check text-lg"></i>
+    <span id="toast-msg">تمت الإضافة بنجاح</span>
+  </div>
+
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-40 glass-header border-b border-slate-800/80">
+    <div class="max-w-6xl mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-2">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchTab('home')">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-cyan-500 flex items-center justify-center text-navy-950 shadow-lg shadow-emerald-500/20 shrink-0">
+          <i class="fa-solid fa-bolt text-lg"></i>
+        </div>
+        <div class="leading-tight">
+          <h1 class="text-sm sm:text-base font-extrabold text-white tracking-tight">متجر النخبة للشحن الرقمي</h1>
+          <p class="text-[10px] sm:text-xs text-emerald-400 font-medium">شحن فوري • آمن • 24/7</p>
+        </div>
+      </div>
+
+      <!-- Actions: Currency Switcher + Rate + Cart -->
+      <div class="flex items-center gap-2">
+        <!-- Currency Switcher -->
+        <button id="currency-btn" onclick="toggleCurrency()" class="flex items-center gap-1.5 bg-navy-700 hover:bg-navy-600 border border-slate-700 px-2.5 py-1.5 rounded-xl text-xs font-bold transition">
+          <i class="fa-solid fa-coins text-emerald-400"></i>
+          <span id="currency-label">USD $</span>
+        </button>
+
+        <!-- Exchange Rate Editor Trigger -->
+        <button onclick="openRateModal()" title="تعديل سعر الصرف" class="hidden sm:flex items-center gap-1 bg-navy-700 hover:bg-navy-600 border border-slate-700 px-2.5 py-1.5 rounded-xl text-xs text-slate-300 transition">
+          <span>1$ =</span>
+          <span id="header-rate" class="font-bold text-cyan-400">15,700</span>
+          <span>ل.س</span>
+          <i class="fa-solid fa-pen text-[10px] text-slate-400 mr-1"></i>
+        </button>
+
+        <!-- Cart Button -->
+        <button onclick="openCartDrawer()" class="relative bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-400 w-10 h-10 rounded-xl flex items-center justify-center transition">
+          <i class="fa-solid fa-cart-shopping text-base"></i>
+          <span id="cart-badge" class="absolute -top-1.5 -right-1.5 bg-emerald-500 text-navy-950 text-[10px] font-extrabold w-5 h-5 rounded-full flex items-center justify-center shadow">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-6xl mx-auto px-3 sm:px-4 pt-4 pb-8">
+
+    <!-- ==================== HOME / CATALOG VIEW ==================== -->
+    <section id="view-home" class="space-y-5">
+
+      <!-- Hero Banner -->
+      <div class="relative overflow-hidden rounded-2xl bg-gradient-to-l from-emerald-600/20 via-navy-700 to-cyan-600/20 border border-slate-700/70 p-4 sm:p-6">
+        <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1.5">
+            <span class="inline-flex items-center gap-1.5 bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[11px] font-bold px-2.5 py-1 rounded-full">
+              <i class="fa-solid fa-shield-halved"></i>
+              بدون طلب كلمات مرور • تنفيذ آمن وسريع
+            </span>
+            <h2 class="text-lg sm:text-2xl font-extrabold text-white">كافة الألعاب وبرامج التواصل في مكان واحد</h2>
+            <p class="text-xs sm:text-sm text-slate-300 max-w-xl">
+              اشحن شدات ببجي، جواهر فري فاير، عملات تيك توك، بيجو لايف، تيليغرام بريميوم، بطاقات جوجل بلاي وأبل، وباقات الاتصالات بأسعار منافسة.
+            </p>
+          </div>
+          <div class="flex items-center gap-2 sm:flex-col sm:items-end shrink-0">
+            <div class="bg-navy-900/80 border border-slate-700 rounded-xl px-3 py-2 text-center cursor-pointer" onclick="openRateModal()">
+              <div class="text-[10px] text-slate-400">سعر الصرف المعتمد</div>
+              <div class="text-sm font-extrabold text-cyan-400">1$ = <span id="banner-rate">15,700</span> ل.س</div>
+            </div>
+            <button onclick="switchTab('track')" class="bg-navy-800 hover:bg-navy-700 border border-slate-700 text-xs font-bold text-slate-200 px-3.5 py-2.5 rounded-xl flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-magnifying-glass-location text-emerald-400"></i>
+              <span>تتبع طلبك</span>
+            </button>
+          </div>
+        </div>
+        <!-- Decorative glow -->
+        <div class="absolute -left-10 -bottom-10 w-40 h-40 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -right-10 -top-10 w-40 h-40 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+      </div>
+
+      <!-- Search Bar -->
+      <div class="relative">
+        <i class="fa-solid fa-magnifying-glass absolute right-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+        <input
+          type="text"
+          id="search-input"
+          oninput="handleSearch(this.value)"
+          placeholder="ابحث عن لعبة، تطبيق، أو بطاقة (مثال: ببجي، تيك توك، PUBG، Telegram)..."
+          class="w-full bg-navy-700 border border-slate-700 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 rounded-2xl py-3.5 pr-11 pl-10 text-sm text-white placeholder-slate-400 outline-none transition"
+        />
+        <button id="clear-search" onclick="clearSearch()" class="hidden absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Filter Tabs -->
+      <div id="category-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <button data-cat="all" onclick="filterCategory('all')" class="cat-tab active shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-emerald-500 text-navy-950">
+          <i class="fa-solid fa-border-all ml-1.5"></i>الكل
+        </button>
+        <button data-cat="games" onclick="filterCategory('games')" class="cat-tab shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-navy-700 text-slate-300 border border-slate-700 hover:border-emerald-500/50">
+          <i class="fa-solid fa-gamepad ml-1.5 text-cyan-400"></i>الألعاب الإلكترونية
+        </button>
+        <button data-cat="social" onclick="filterCategory('social')" class="cat-tab shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-navy-700 text-slate-300 border border-slate-700 hover:border-emerald-500/50">
+          <i class="fa-solid fa-comments ml-1.5 text-pink-400"></i>التواصل والبث
+        </button>
+        <button data-cat="cards" onclick="filterCategory('cards')" class="cat-tab shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-navy-700 text-slate-300 border border-slate-700 hover:border-emerald-500/50">
+          <i class="fa-solid fa-credit-card ml-1.5 text-amber-400"></i>البطاقات والاشتراكات
+        </button>
+        <button data-cat="telecom" onclick="filterCategory('telecom')" class="cat-tab shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-navy-700 text-slate-300 border border-slate-700 hover:border-emerald-500/50">
+          <i class="fa-solid fa-tower-cell ml-1.5 text-emerald-400"></i>الاتصالات والإنترنت
+        </button>
+      </div>
+
+      <!-- Results Count -->
+      <div class="flex items-center justify-between text-xs text-slate-400 px-1">
+        <span id="results-title" class="font-bold text-slate-200 text-sm">جميع الخدمات</span>
+        <span id="results-count">0 خدمة</span>
+      </div>
+
+      <!-- Services Grid -->
+      <div id="services-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Empty Search State -->
+      <div id="empty-state" class="hidden text-center py-12 bg-navy-700/50 rounded-2xl border border-slate-800">
+        <i class="fa-solid fa-magnifying-glass text-3xl text-slate-500 mb-3"></i>
+        <p class="text-slate-300 font-bold">لم يتم العثور على خدمات مطابقة</p>
+        <p class="text-xs text-slate-500 mt-1">جرّب البحث باسم آخر أو تصفح الأقسام</p>
+      </div>
+    </section>
+
+    <!-- ==================== CATEGORIES OVERVIEW VIEW ==================== -->
+    <section id="view-categories" class="hidden space-y-4">
+      <h2 class="text-lg font-extrabold text-white flex items-center gap-2">
+        <i class="fa-solid fa-layer-group text-emerald-400"></i>
+        تصفح حسب الأقسام
+      </h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <div onclick="filterCategory('games'); switchTab('home');" class="card-hover cursor-pointer bg-navy-700 border border-slate-700 rounded-2xl p-5 flex items-center gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-white text-2xl shrink-0">
+            <i class="fa-solid fa-gamepad"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-white text-base">الألعاب الإلكترونية</h3>
+            <p class="text-xs text-slate-400 mt-1">ببجي، فري فاير، كول أوف ديوتي، روبلوكس، فورتنايت، موبايل ليجند، يلا لودو والمزيد.</p>
+          </div>
+        </div>
+        <div onclick="filterCategory('social'); switchTab('home');" class="card-hover cursor-pointer bg-navy-700 border border-slate-700 rounded-2xl p-5 flex items-center gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-pink-500 to-rose-600 flex items-center justify-center text-white text-2xl shrink-0">
+            <i class="fa-solid fa-comments"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-white text-base">برامج التواصل والبث المباشر</h3>
+            <p class="text-xs text-slate-400 mt-1">تيك توك، بيجو لايف، يلا لايف، تانجو، لايكي، ميكو، أزار، سول تشيل، أهلاً شات، هلو يو، سوجو، جواكر، إيمو، تيليغرام، ديسكورد، سناب شات، تويتش، كواي والمزيد.</p>
+          </div>
+        </div>
+        <div onclick="filterCategory('cards'); switchTab('home');" class="card-hover cursor-pointer bg-navy-700 border border-slate-700 rounded-2xl p-5 flex items-center gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center text-white text-2xl shrink-0">
+            <i class="fa-solid fa-credit-card"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-white text-base">بطاقات الهدايا والاشتراكات</h3>
+            <p class="text-xs text-slate-400 mt-1">Google Play، App Store، PlayStation، Xbox، Steam، Netflix، Spotify، شاهد VIP.</p>
+          </div>
+        </div>
+        <div onclick="filterCategory('telecom'); switchTab('home');" class="card-hover cursor-pointer bg-navy-700 border border-slate-700 rounded-2xl p-5 flex items-center gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white text-2xl shrink-0">
+            <i class="fa-solid fa-tower-cell"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-white text-base">رصيد وباقات الاتصالات والإنترنت</h3>
+            <p class="text-xs text-slate-400 mt-1">سيريتل (رصيد / كاش / باقات)، MTN سوريا، وبطاقات الإنترنت والبث.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ORDER TRACKING VIEW ==================== -->
+    <section id="view-track" class="hidden space-y-5">
+      <div class="bg-navy-700 border border-slate-700 rounded-2xl p-5">
+        <h2 class="text-lg font-extrabold text-white flex items-center gap-2 mb-1">
+          <i class="fa-solid fa-magnifying-glass-location text-emerald-400"></i>
+          تتبع حالة طلبك
+        </h2>
+        <p class="text-xs text-slate-400 mb-4">أدخل رقم الطلب المرجعي (مثال: ORD-849201) لمعرفة تفاصيله وحالته الحالية.</p>
+        <div class="flex gap-2">
+          <input
+            type="text"
+            id="track-input"
+            placeholder="ORD-XXXXXX"
+            class="flex-1 bg-navy-900 border border-slate-700 focus:border-emerald-500 rounded-xl px-4 py-3 text-sm text-white uppercase outline-none"
+          />
+          <button onclick="searchOrder()" class="bg-emerald-500 hover:bg-emerald-600 text-navy-950 font-extrabold px-5 rounded-xl text-sm transition shrink-0">
+            بحث
+          </button>
+        </div>
+        <div id="track-result" class="mt-4 hidden"></div>
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-bold text-slate-200">طلباتك الأخيرة على هذا الجهاز</h3>
+          <button onclick="clearOrderHistory()" class="text-xs text-rose-400 hover:text-rose-300">مسح السجل</button>
+        </div>
+        <div id="recent-orders-list" class="space-y-3">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== STICKY BOTTOM NAV (MOBILE) ==================== -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 glass-header border-t border-slate-800/90">
+    <div class="max-w-lg mx-auto grid grid-cols-4 h-16">
+      <button onclick="switchTab('home')" id="nav-home" class="nav-btn flex flex-col items-center justify-center gap-1 text-emerald-400">
+        <i class="fa-solid fa-house text-lg"></i>
+        <span class="text-[10px] font-bold">الرئيسية</span>
+      </button>
+      <button onclick="switchTab('categories')" id="nav-categories" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400">
+        <i class="fa-solid fa-layer-group text-lg"></i>
+        <span class="text-[10px] font-bold">الأقسام</span>
+      </button>
+      <button onclick="openCartDrawer()" id="nav-cart" class="nav-btn relative flex flex-col items-center justify-center gap-1 text-slate-400">
+        <div class="relative">
+          <i class="fa-solid fa-cart-shopping text-lg"></i>
+          <span id="bottom-cart-badge" class="hidden absolute -top-1.5 -right-2 bg-emerald-500 text-navy-950 text-[9px] font-extrabold w-4 h-4 rounded-full flex items-center justify-center">0</span>
+        </div>
+        <span class="text-[10px] font-bold">سلة الطلبات</span>
+      </button>
+      <button onclick="switchTab('track')" id="nav-track" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400">
+        <i class="fa-solid fa-receipt text-lg"></i>
+        <span class="text-[10px] font-bold">تتبع طلب</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== PRODUCT / PACKAGE MODAL ==================== -->
+  <div id="product-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center modal-backdrop p-0 sm:p-4">
+    <div class="bg-navy-800 border border-slate-700 w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl animate-slide-up max-h-[92vh] flex flex-col">
+      <!-- Modal Header -->
+      <div class="p-4 border-b border-slate-700/80 flex items-center justify-between gap-3 shrink-0 bg-navy-700/50">
+        <div class="flex items-center gap-3">
+          <div id="modal-icon" class="w-12 h-12 rounded-2xl flex items-center justify-center text-white text-xl shadow-lg"></div>
+          <div>
+            <h3 id="modal-title" class="font-extrabold text-white text-base"></h3>
+            <p id="modal-subtitle" class="text-xs text-slate-400"></p>
+          </div>
+        </div>
+        <button onclick="closeProductModal()" class="w-9 h-9 rounded-xl bg-navy-700 hover:bg-slate-600 text-slate-300 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-4 overflow-y-auto space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-2">1. اختر الباقة / الفئة:</label>
+          <div id="modal-packages" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <!-- Packages populated by JS -->
+          </div>
+        </div>
+
+        <div>
+          <label id="modal-id-label" for="modal-account-id" class="block text-xs font-bold text-slate-300 mb-1.5">2. معرّف الحساب (ID):</label>
+          <input
+            type="text"
+            id="modal-account-id"
+            placeholder="أدخل الـ ID أو اسم المستخدم"
+            class="w-full bg-navy-900 border border-slate-700 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 rounded-xl px-4 py-3 text-sm text-white outline-none transition"
+          />
+          <p class="text-[11px] text-emerald-400/90 mt-1.5 flex items-center gap-1">
+            <i class="fa-solid fa-lock"></i>
+            نحن لا نطلب كلمة المرور أبداً — فقط المعرّف العام للحساب أو رقم الهاتف.
+          </p>
+        </div>
+
+        <div>
+          <label for="modal-notes" class="block text-xs font-bold text-slate-300 mb-1.5">ملاحظات إضافية (اختياري):</label>
+          <input
+            type="text"
+            id="modal-notes"
+            placeholder="مثال: اسم السيرفر أو المنطقة..."
+            class="w-full bg-navy-900 border border-slate-700 focus:border-emerald-500 rounded-xl px-4 py-2.5 text-sm text-white outline-none"
+          />
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="p-4 border-t border-slate-700/80 bg-navy-900/60 shrink-0 space-y-2.5">
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-slate-400">السعر المحدد:</span>
+          <div class="text-left">
+            <span id="modal-price-usd" class="font-extrabold text-emerald-400 text-base">$0.00</span>
+            <span id="modal-price-syp" class="text-xs text-cyan-400 mr-2">(0 ل.س)</span>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="addSelectedToCart()" class="bg-navy-700 hover:bg-navy-600 border border-emerald-500/50 text-emerald-400 font-bold py-3 rounded-xl text-sm flex items-center justify-center gap-2 transition">
+            <i class="fa-solid fa-cart-plus"></i>
+            <span>إضافة للسلة</span>
+          </button>
+          <button onclick="instantOrderSelected()" class="bg-emerald-500 hover:bg-emerald-600 text-navy-950 font-extrabold py-3 rounded-xl text-sm flex items-center justify-center gap-2 transition shadow-lg shadow-emerald-500/20">
+            <i class="fa-solid fa-bolt"></i>
+            <span>طلب فوري</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CART & CHECKOUT DRAWER ==================== -->
+  <div id="cart-drawer" class="fixed inset-0 z-50 hidden justify-end modal-backdrop">
+    <div class="bg-navy-800 border-r border-slate-700 w-full max-w-md h-full flex flex-col shadow-2xl animate-fade-in">
+      <!-- Drawer Header -->
+      <div class="p-4 border-b border-slate-700 flex items-center justify-between bg-navy-700/60">
+        <h3 class="font-extrabold text-white text-base flex items-center gap-2">
+          <i class="fa-solid fa-cart-shopping text-emerald-400"></i>
+          سلة الطلبات
+        </h3>
+        <button onclick="closeCartDrawer()" class="w-9 h-9 rounded-xl bg-navy-700 hover:bg-slate-600 text-slate-300 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Drawer Body -->
+      <div class="flex-1 overflow-y-auto p-4 space-y-4">
+        <div id="cart-items-container" class="space-y-3">
+          <!-- Cart items rendered by JS -->
+        </div>
+
+        <!-- Checkout Form -->
+        <div id="checkout-form" class="hidden space-y-3.5 pt-2 border-t border-slate-700">
+          <!-- Prepayment Instructions -->
+          <div class="bg-gradient-to-l from-cyan-500/10 to-emerald-500/10 border border-emerald-500/30 rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 text-emerald-400 font-bold text-xs">
+                <i class="fa-solid fa-wallet"></i>
+                الدفع عبر شام كاش (Sham Cash)
+              </div>
+              <span class="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full font-bold">معتمد</span>
+            </div>
+            <p class="text-[11px] text-slate-300 leading-relaxed">
+              قم بتحويل المبلغ الإجمالي إلى معرّف محفظة <strong>شام كاش</strong> أدناه، ثم أدخل رقم العملية/الحوالة بالأسفل لتأكيد وتنفيذ طلبك فوراً.
+            </p>
+            <div class="bg-navy-900/90 border border-slate-700 rounded-xl p-2.5 flex items-center justify-between gap-2">
+              <code id="shamcash-address" class="text-[11px] text-cyan-400 font-mono break-all select-all">ee3c281a2660e0f0ef4683f320fc9c15</code>
+              <button type="button" onclick="copyShamCash()" class="shrink-0 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-400 px-2.5 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1 transition">
+                <i class="fa-regular fa-copy"></i>
+                <span>نسخ</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">اسم العميل:</label>
+              <input type="text" id="cust-name" placeholder="الاسم الكريم" class="w-full bg-navy-900 border border-slate-700 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">رقم واتساب للتواصل:</label>
+              <input type="tel" id="cust-phone" placeholder="09xxxxxxxx" class="w-full bg-navy-900 border border-slate-700 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">رقم العملية / الحوالة (اختياري):</label>
+              <input type="text" id="cust-tx" placeholder="أدخل رقم إشعار شام كاش أو الحوالة" class="w-full bg-navy-900 border border-slate-700 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Drawer Footer -->
+      <div id="cart-footer" class="hidden p-4 border-t border-slate-700 bg-navy-900/80 space-y-3">
+        <div class="space-y-1 text-sm">
+          <div class="flex items-center justify-between text-slate-300">
+            <span>الإجمالي بالدولار:</span>
+            <span id="cart-total-usd" class="font-extrabold text-emerald-400 text-base">$0.00</span>
+          </div>
+          <div class="flex items-center justify-between text-slate-400 text-xs">
+            <span>المعادل بالليرة السورية:</span>
+            <span id="cart-total-syp" class="font-bold text-cyan-400">0 ل.س</span>
+          </div>
+        </div>
+        <button onclick="submitOrderWhatsApp()" class="w-full bg-emerald-500 hover:bg-emerald-600 text-navy-950 font-extrabold py-3.5 rounded-xl text-sm flex items-center justify-center gap-2 transition shadow-lg shadow-emerald-500/20">
+          <i class="fa-brands fa-whatsapp text-lg"></i>
+          <span>تأكيد وإرسال الطلب عبر واتساب</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== EXCHANGE RATE MODAL ==================== -->
+  <div id="rate-modal" class="fixed inset-0 z-50 hidden items-center justify-center modal-backdrop p-4">
+    <div class="bg-navy-800 border border-slate-700 w-full max-w-sm rounded-3xl p-5 space-y-4 shadow-2xl animate-fade-in">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-white text-base">تعديل سعر الصرف</h3>
+        <button onclick="closeRateModal()" class="w-8 h-8 rounded-xl bg-navy-700 text-slate-300 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div>
+        <label for="rate-input" class="block text-xs font-bold text-slate-300 mb-1.5">سعر 1 دولار أمريكي بالليرة السورية (ل.س):</label>
+        <input type="number" id="rate-input" class="w-full bg-navy-900 border border-slate-700 focus:border-emerald-500 rounded-xl px-4 py-3 text-sm text-white outline-none" />
+      </div>
+      <button onclick="saveExchangeRate()" class="w-full bg-emerald-500 hover:bg-emerald-600 text-navy-950 font-extrabold py-3 rounded-xl text-sm transition">
+        حفظ وتحديث الأسعار
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // ====== CONFIG & STATE ======
+    const STORE_WHATSAPP = '963996254217'; // رقم الواتساب الخاص بالمتجر (0996254217)
+    const SHAM_CASH_ID = 'ee3c281a2660e0f0ef4683f320fc9c15'; // معرّف محفظة شام كاش
+    let exchangeRate = parseInt(localStorage.getItem('elite_rate')) || 15700;
+    let currentCurrency = localStorage.getItem('elite_currency') || 'USD';
+    let activeCategory = 'all';
+    let searchQuery = '';
+    let selectedService = null;
+    let selectedPackageIndex = 0;
+    let cart = JSON.parse(localStorage.getItem('elite_cart') || '[]');
+    let orders = JSON.parse(localStorage.getItem('elite_orders') || '[]');
+
+    // ====== SERVICES CATALOG ======
+    const services = [
+      // 1. الألعاب الإلكترونية (Games)
+      {
+        id: 'pubg',
+        cat: 'games',
+        name: 'PUBG Mobile UC',
+        nameAr: 'ببجي موبايل - شدات UC',
+        icon: 'fa-solid fa-crosshairs',
+        gradient: 'from-amber-500 to-orange-600',
+        idLabel: 'معرّف اللاعب (Player ID)',
+        idPlaceholder: 'مثال: 5123456789',
+        packages: [
+          { name: '60 UC', price: 0.99 },
+          { name: '325 UC', price: 4.90 },
+          { name: '660 UC', price: 9.75 },
+          { name: '1800 UC', price: 24.50 },
+          { name: '3850 UC', price: 49.00 },
+        ]
+      },
+      {
+        id: 'freefire',
+        cat: 'games',
+        name: 'Free Fire Diamonds',
+        nameAr: 'فري فاير - جواهر',
+        icon: 'fa-solid fa-fire',
+        gradient: 'from-orange-500 to-red-600',
+        idLabel: 'معرّف اللاعب (Player ID)',
+        idPlaceholder: 'مثال: 123456789',
+        packages: [
+          { name: '110 جوهرة', price: 1.00 },
+          { name: '231 جوهرة', price: 2.00 },
+          { name: '583 جوهرة', price: 4.95 },
+          { name: '1188 جوهرة', price: 9.90 },
+        ]
+      },
+      {
+        id: 'codm',
+        cat: 'games',
+        name: 'Call of Duty Mobile',
+        nameAr: 'كول أوف ديوتي - CP',
+        icon: 'fa-solid fa-skull-crossbones',
+        gradient: 'from-slate-600 to-amber-600',
+        idLabel: 'معرّف اللاعب (UID)',
+        idPlaceholder: 'أدخل UID',
+        packages: [
+          { name: '80 CP', price: 1.00 },
+          { name: '420 CP', price: 4.90 },
+          { name: '880 CP', price: 9.80 },
+        ]
+      },
+      {
+        id: 'roblox',
+        cat: 'games',
+        name: 'Roblox Robux',
+        nameAr: 'روبلوكس - بطاقات Robux',
+        icon: 'fa-solid fa-cube',
+        gradient: 'from-red-500 to-rose-700',
+        idLabel: 'اسم المستخدم أو البريد لاستلام الكود',
+        idPlaceholder: 'مثال: username',
+        packages: [
+          { name: '400 Robux / بطاقة 5$', price: 5.10 },
+          { name: '800 Robux / بطاقة 10$', price: 10.20 },
+          { name: '2000 Robux / بطاقة 25$', price: 25.30 },
+        ]
+      },
+      {
+        id: 'fortnite',
+        cat: 'games',
+        name: 'Fortnite V-Bucks',
+        nameAr: 'فورتنايت - V-Bucks',
+        icon: 'fa-solid fa-bolt',
+        gradient: 'from-purple-500 to-blue-600',
+        idLabel: 'اسم الحساب (Epic ID)',
+        idPlaceholder: 'أدخل Epic ID',
+        packages: [
+          { name: '1000 V-Bucks', price: 8.50 },
+          { name: '2800 V-Bucks', price: 22.00 },
+        ]
+      },
+      {
+        id: 'mlbb',
+        cat: 'games',
+        name: 'Mobile Legends',
+        nameAr: 'موبايل ليجند - ألماس',
+        icon: 'fa-solid fa-shield',
+        gradient: 'from-blue-500 to-cyan-600',
+        idLabel: 'User ID (Zone ID)',
+        idPlaceholder: 'مثال: 12345678 (1234)',
+        packages: [
+          { name: '86 Diamond', price: 1.50 },
+          { name: '172 Diamond', price: 2.90 },
+          { name: '514 Diamond', price: 8.20 },
+        ]
+      },
+      // 2. برامج التواصل والبث المباشر (Social & Live Streaming - موسّعة جداً)
+      {
+        id: 'tiktok',
+        cat: 'social',
+        name: 'TikTok Coins',
+        nameAr: 'تيك توك - عملات Coins',
+        icon: 'fa-brands fa-tiktok',
+        gradient: 'from-slate-800 to-pink-600',
+        idLabel: 'اسم المستخدم (Username)',
+        idPlaceholder: 'مثال: @username',
+        packages: [
+          { name: '70 عملة', price: 1.00 },
+          { name: '350 عملة', price: 4.90 },
+          { name: '700 عملة', price: 9.70 },
+          { name: '1400 عملة', price: 19.30 },
+          { name: '3500 عملة', price: 47.50 },
+        ]
+      },
+      {
+        id: 'bigo',
+        cat: 'social',
+        name: 'Bigo Live',
+        nameAr: 'بيجو لايف - ألماس',
+        icon: 'fa-solid fa-video',
+        gradient: 'from-cyan-500 to-blue-600',
+        idLabel: 'Bigo ID',
+        idPlaceholder: 'أدخل رقم Bigo ID',
+        packages: [
+          { name: '100 Diamond', price: 2.10 },
+          { name: '500 Diamond', price: 9.90 },
+          { name: '1000 Diamond', price: 19.50 },
+          { name: '5000 Diamond', price: 95.00 },
+        ]
+      },
+      {
+        id: 'yallalive',
+        cat: 'social',
+        name: 'Yalla Live / Yalla Ludo',
+        nameAr: 'يلا لايف / يلا لودو',
+        icon: 'fa-solid fa-microphone',
+        gradient: 'from-emerald-500 to-teal-700',
+        idLabel: 'معرّف يلا (Yalla ID)',
+        idPlaceholder: 'أدخل رقم المعرّف ID',
+        packages: [
+          { name: 'شحن 2$ (عملات/ألماس)', price: 2.00 },
+          { name: 'شحن 5$ (عملات/ألماس)', price: 5.00 },
+          { name: 'شحن 10$ (عملات/ألماس)', price: 10.00 },
+          { name: 'شحن 25$ (عملات/ألماس)', price: 25.00 },
+        ]
+      },
+      {
+        id: 'tango',
+        cat: 'social',
+        name: 'Tango Live',
+        nameAr: 'تانجو لايف - عملات Coins',
+        icon: 'fa-solid fa-broadcast-tower',
+        gradient: 'from-rose-500 to-pink-700',
+        idLabel: 'اسم المستخدم أو رابط الحساب',
+        idPlaceholder: 'مثال: @tango_user',
+        packages: [
+          { name: '250 Coins', price: 2.50 },
+          { name: '550 Coins', price: 5.20 },
+          { name: '1200 Coins', price: 10.50 },
+          { name: '2500 Coins', price: 21.00 },
+        ]
+      },
+      {
+        id: 'likee',
+        cat: 'social',
+        name: 'Likee',
+        nameAr: 'لايكي - ألماس',
+        icon: 'fa-solid fa-heart',
+        gradient: 'from-pink-500 to-orange-500',
+        idLabel: 'Likee ID',
+        idPlaceholder: 'أدخل معرّف لايكي',
+        packages: [
+          { name: '100 Diamond', price: 2.20 },
+          { name: '500 Diamond', price: 10.20 },
+          { name: '1000 Diamond', price: 19.90 },
+        ]
+      },
+      {
+        id: 'mico',
+        cat: 'social',
+        name: 'Mico Live',
+        nameAr: 'ميكو لايف - عملات Coins',
+        icon: 'fa-solid fa-satellite-dish',
+        gradient: 'from-violet-500 to-purple-700',
+        idLabel: 'Mico ID',
+        idPlaceholder: 'أدخل رقم Mico ID',
+        packages: [
+          { name: '280 Coins', price: 2.00 },
+          { name: '700 Coins', price: 4.90 },
+          { name: '1400 Coins', price: 9.80 },
+          { name: '3500 Coins', price: 24.00 },
+        ]
+      },
+      {
+        id: 'azar',
+        cat: 'social',
+        name: 'Azar Gems',
+        nameAr: 'أزار - جواهر Gems',
+        icon: 'fa-solid fa-gem',
+        gradient: 'from-emerald-400 to-cyan-600',
+        idLabel: 'Azar ID / المعرّف العام',
+        idPlaceholder: 'أدخل معرّف أزار',
+        packages: [
+          { name: '200 Gems', price: 2.50 },
+          { name: '500 Gems', price: 5.90 },
+          { name: '1100 Gems', price: 11.50 },
+        ]
+      },
+      {
+        id: 'soulchill',
+        cat: 'social',
+        name: 'SoulChill',
+        nameAr: 'سول تشيل - Crystals',
+        icon: 'fa-solid fa-moon',
+        gradient: 'from-indigo-500 to-fuchsia-600',
+        idLabel: 'SoulChill ID',
+        idPlaceholder: 'أدخل رقم SoulChill ID',
+        packages: [
+          { name: '1000 Crystals', price: 2.00 },
+          { name: '2500 Crystals', price: 4.90 },
+          { name: '5000 Crystals', price: 9.80 },
+          { name: '12500 Crystals', price: 24.00 },
+        ]
+      },
+      {
+        id: 'ahlan',
+        cat: 'social',
+        name: 'Ahlan Chat',
+        nameAr: 'أهلاً شات - عملات Coins',
+        icon: 'fa-solid fa-headset',
+        gradient: 'from-amber-400 to-orange-600',
+        idLabel: 'Ahlan ID',
+        idPlaceholder: 'أدخل معرّف أهلاً شات',
+        packages: [
+          { name: 'شحن 2$', price: 2.00 },
+          { name: 'شحن 5$', price: 5.00 },
+          { name: 'شحن 10$', price: 10.00 },
+          { name: 'شحن 25$', price: 25.00 },
+        ]
+      },
+      {
+        id: 'helloyo',
+        cat: 'social',
+        name: 'Hello Yo',
+        nameAr: 'هلو يو - عملات Coins',
+        icon: 'fa-solid fa-volume-high',
+        gradient: 'from-sky-500 to-indigo-600',
+        idLabel: 'Hello Yo ID',
+        idPlaceholder: 'أدخل معرّف هلو يو',
+        packages: [
+          { name: 'شحن 2$', price: 2.00 },
+          { name: 'شحن 5$', price: 5.00 },
+          { name: 'شحن 10$', price: 10.00 },
+        ]
+      },
+      {
+        id: 'yoho',
+        cat: 'social',
+        name: 'YoHo / Wepop',
+        nameAr: 'يوهو / ويبو لايف',
+        icon: 'fa-solid fa-comments',
+        gradient: 'from-teal-500 to-cyan-700',
+        idLabel: 'معرّف الحساب (ID)',
+        idPlaceholder: 'أدخل رقم المعرّف ID',
+        packages: [
+          { name: 'شحن 2$', price: 2.00 },
+          { name: 'شحن 5$', price: 5.00 },
+          { name: 'شحن 10$', price: 10.00 },
+        ]
+      },
+      {
+        id: 'partystar',
+        cat: 'social',
+        name: 'Party Star',
+        nameAr: 'بارتي ستار - عملات',
+        icon: 'fa-solid fa-star',
+        gradient: 'from-fuchsia-500 to-pink-600',
+        idLabel: 'Party Star ID',
+        idPlaceholder: 'أدخل معرّف بارتي ستار',
+        packages: [
+          { name: 'شحن 2$', price: 2.00 },
+          { name: 'شحن 5$', price: 5.00 },
+          { name: 'شحن 10$', price: 10.00 },
+        ]
+      },
+      {
+        id: 'sugo',
+        cat: 'social',
+        name: 'Sugo',
+        nameAr: 'سوجو - عملات دردشة',
+        icon: 'fa-solid fa-message',
+        gradient: 'from-pink-600 to-purple-700',
+        idLabel: 'Sugo ID',
+        idPlaceholder: 'أدخل رقم Sugo ID',
+        packages: [
+          { name: 'شحن 2$', price: 2.00 },
+          { name: 'شحن 5$', price: 5.00 },
+          { name: 'شحن 10$', price: 10.00 },
+          { name: 'شحن 25$', price: 25.00 },
+        ]
+      },
+      {
+        id: 'jawaker',
+        cat: 'social',
+        name: 'Jawaker',
+        nameAr: 'جواكر - توكنز Tokens',
+        icon: 'fa-solid fa-club',
+        gradient: 'from-red-600 to-amber-600',
+        idLabel: 'رقم اللاعب (Player ID)',
+        idPlaceholder: 'أدخل معرّف جواكر',
+        packages: [
+          { name: '10,000 توكنز', price: 2.00 },
+          { name: '25,000 توكنز', price: 4.80 },
+          { name: '60,000 توكنز', price: 10.00 },
+          { name: '150,000 توكنز', price: 24.00 },
+        ]
+      },
+      {
+        id: 'imo',
+        cat: 'social',
+        name: 'IMO',
+        nameAr: 'إيمو - ألماس',
+        icon: 'fa-solid fa-comment-dots',
+        gradient: 'from-sky-500 to-cyan-600',
+        idLabel: 'IMO ID / رقم الهاتف',
+        idPlaceholder: 'أدخل معرّف إيمو',
+        packages: [
+          { name: '42 Diamond', price: 1.00 },
+          { name: '210 Diamond', price: 4.80 },
+          { name: '420 Diamond', price: 9.50 },
+          { name: '1050 Diamond', price: 23.00 },
+        ]
+      },
+      {
+        id: 'telegram',
+        cat: 'social',
+        name: 'Telegram',
+        nameAr: 'تيليغرام بريميوم + نجوم Stars',
+        icon: 'fa-brands fa-telegram',
+        gradient: 'from-sky-400 to-blue-600',
+        idLabel: 'اسم المستخدم (Username)',
+        idPlaceholder: 'مثال: @username',
+        packages: [
+          { name: 'Telegram Premium (شهر)', price: 4.99 },
+          { name: 'Telegram Premium (3 أشهر)', price: 13.50 },
+          { name: 'Telegram Premium (سنة)', price: 38.00 },
+          { name: '100 نجمة (Stars)', price: 2.20 },
+          { name: '500 نجمة (Stars)', price: 10.00 },
+        ]
+      },
+      {
+        id: 'discord',
+        cat: 'social',
+        name: 'Discord Nitro',
+        nameAr: 'ديسكورد نيترو',
+        icon: 'fa-brands fa-discord',
+        gradient: 'from-indigo-500 to-violet-700',
+        idLabel: 'Discord Username',
+        idPlaceholder: 'أدخل اسم المستخدم',
+        packages: [
+          { name: 'Nitro Basic (شهر)', price: 3.50 },
+          { name: 'Nitro Full (شهر)', price: 9.99 },
+          { name: 'Nitro Full (سنة)', price: 89.00 },
+        ]
+      },
+      {
+        id: 'snapchat',
+        cat: 'social',
+        name: 'Snapchat+',
+        nameAr: 'سناب شات بلس',
+        icon: 'fa-brands fa-snapchat',
+        gradient: 'from-yellow-400 to-amber-500',
+        idLabel: 'اسم المستخدم (Username)',
+        idPlaceholder: 'أدخل يوزر سناب شات',
+        packages: [
+          { name: 'Snapchat+ (شهر)', price: 3.99 },
+          { name: 'Snapchat+ (3 أشهر)', price: 10.99 },
+          { name: 'Snapchat+ (سنة)', price: 34.00 },
+        ]
+      },
+      {
+        id: 'whatsapp_biz',
+        cat: 'social',
+        name: 'WhatsApp Services',
+        nameAr: 'واتساب بريميوم / خدمات عامة',
+        icon: 'fa-brands fa-whatsapp',
+        gradient: 'from-emerald-500 to-green-700',
+        idLabel: 'رقم الهاتف أو اسم الخدمة المطلوبة',
+        idPlaceholder: 'مثال: +9639xxxxxxxx',
+        packages: [
+          { name: 'خدمة / استشارة إعداد حساب أعمال', price: 3.00 },
+          { name: 'باقة رصيد / تفعيل رقم (حسب التوفر)', price: 5.00 },
+          { name: 'باقة مخصصة', price: 10.00 },
+        ]
+      },
+      {
+        id: 'clubhouse',
+        cat: 'social',
+        name: 'Clubhouse',
+        nameAr: 'كلوب هاوس - دعم وعضويات',
+        icon: 'fa-solid fa-ear-listen',
+        gradient: 'from-amber-200 to-yellow-600',
+        idLabel: 'اسم المستخدم (Username)',
+        idPlaceholder: 'مثال: @username',
+        packages: [
+          { name: 'باقة دعم 5$', price: 5.00 },
+          { name: 'باقة دعم 10$', price: 10.00 },
+        ]
+      },
+      {
+        id: 'twitch',
+        cat: 'social',
+        name: 'Twitch Bits',
+        nameAr: 'تويتش - Twitch Bits',
+        icon: 'fa-brands fa-twitch',
+        gradient: 'from-purple-500 to-violet-800',
+        idLabel: 'اسم القناة (Username)',
+        idPlaceholder: 'أدخل اسم المستخدم في Twitch',
+        packages: [
+          { name: '100 Bits', price: 1.80 },
+          { name: '500 Bits', price: 8.50 },
+          { name: '1500 Bits', price: 24.00 },
+        ]
+      },
+      {
+        id: 'kwai',
+        cat: 'social',
+        name: 'Kwai Coins',
+        nameAr: 'كواي - عملات Kwai',
+        icon: 'fa-solid fa-clapperboard',
+        gradient: 'from-orange-500 to-amber-600',
+        idLabel: 'Kwai ID / اسم المستخدم',
+        idPlaceholder: 'أدخل معرّف كواي',
+        packages: [
+          { name: 'شحن 2$', price: 2.00 },
+          { name: 'شحن 5$', price: 5.00 },
+          { name: 'شحن 10$', price: 10.00 },
+        ]
+      },
+      {
+        id: 'ludostar',
+        cat: 'social',
+        name: 'Ludo Star / Jackaroo',
+        nameAr: 'لودو ستار / چاكارو',
+        icon: 'fa-solid fa-dice-five',
+        gradient: 'from-blue-500 to-cyan-600',
+        idLabel: 'معرّف اللاعب (ID)',
+        idPlaceholder: 'أدخل رقم المعرّف ID',
+        packages: [
+          { name: 'باقة 2$ (عملات/جواهر)', price: 2.00 },
+          { name: 'باقة 5$ (عملات/جواهر)', price: 5.00 },
+          { name: 'باقة 10$ (عملات/جواهر)', price: 10.00 },
+        ]
+      },
+      {
+        id: 'poppo',
+        cat: 'social',
+        name: 'Poppo Live',
+        nameAr: 'بوبو لايف - عملات Coins',
+        icon: 'fa-solid fa-video',
+        gradient: 'from-fuchsia-500 to-rose-600',
+        idLabel: 'معرّف بوبو (Poppo ID)',
+        idPlaceholder: 'أدخل رقم المعرّف ID',
+        packages: [
+          { name: '10,000 Coins', price: 1.50 },
+          { name: '50,000 Coins', price: 6.50 },
+          { name: '100,000 Coins', price: 12.50 },
+          { name: '250,000 Coins', price: 30.00 },
+        ]
+      },
+      {
+        id: 'chamet',
+        cat: 'social',
+        name: 'Chamet Live',
+        nameAr: 'تشاميت - ألماس Diamonds',
+        icon: 'fa-solid fa-heart-pulse',
+        gradient: 'from-pink-500 to-fuchsia-700',
+        idLabel: 'Chamet User ID',
+        idPlaceholder: 'أدخل رقم Chamet ID',
+        packages: [
+          { name: '6,250 Diamonds', price: 1.50 },
+          { name: '18,750 Diamonds', price: 4.20 },
+          { name: '62,500 Diamonds', price: 13.00 },
+        ]
+      },
+      {
+        id: 'weplay',
+        cat: 'social',
+        name: 'WePlay',
+        nameAr: 'وي بلاي - عملات وألعاب دردشة',
+        icon: 'fa-solid fa-dice',
+        gradient: 'from-cyan-400 to-indigo-600',
+        idLabel: 'WePlay ID',
+        idPlaceholder: 'أدخل معرّف WePlay',
+        packages: [
+          { name: 'شحن 2$', price: 2.00 },
+          { name: 'شحن 5$', price: 5.00 },
+          { name: 'شحن 10$', price: 10.00 },
+          { name: 'شحن 25$', price: 25.00 },
+        ]
+      },
+      {
+        id: 'hago',
+        cat: 'social',
+        name: 'Hago',
+        nameAr: 'هاقو - ألماس Hago',
+        icon: 'fa-solid fa-face-laugh-beam',
+        gradient: 'from-emerald-400 to-teal-600',
+        idLabel: 'Hago ID',
+        idPlaceholder: 'أدخل رقم Hago ID',
+        packages: [
+          { name: '100 Diamonds', price: 2.20 },
+          { name: '500 Diamonds', price: 10.00 },
+          { name: '1000 Diamonds', price: 19.50 },
+        ]
+      },
+      {
+        id: 'hawa',
+        cat: 'social',
+        name: 'Hawa Voice Chat',
+        nameAr: 'هوا - غرف دردشة صوتية',
+        icon: 'fa-solid fa-microphone-lines',
+        gradient: 'from-violet-500 to-pink-600',
+        idLabel: 'Hawa ID',
+        idPlaceholder: 'أدخل رقم Hawa ID',
+        packages: [
+          { name: 'شحن 2$', price: 2.00 },
+          { name: 'شحن 5$', price: 5.00 },
+          { name: 'شحن 10$', price: 10.00 },
+        ]
+      },
+      {
+        id: 'lama',
+        cat: 'social',
+        name: 'Lama Voice Chat',
+        nameAr: 'لاما - دردشة صوتية وألعاب',
+        icon: 'fa-solid fa-comment-medical',
+        gradient: 'from-amber-500 to-rose-500',
+        idLabel: 'Lama ID',
+        idPlaceholder: 'أدخل معرّف لاما',
+        packages: [
+          { name: 'شحن 2$', price: 2.00 },
+          { name: 'شحن 5$', price: 5.00 },
+          { name: 'شحن 10$', price: 10.00 },
+        ]
+      },
+      {
+        id: 'livme',
+        cat: 'social',
+        name: 'LiveMe',
+        nameAr: 'لايف مي - عملات LiveMe',
+        icon: 'fa-solid fa-tv',
+        gradient: 'from-sky-400 to-blue-700',
+        idLabel: 'LiveMe ID',
+        idPlaceholder: 'أدخل رقم LiveMe ID',
+        packages: [
+          { name: '100 Coins', price: 2.00 },
+          { name: '500 Coins', price: 9.50 },
+          { name: '1000 Coins', price: 18.50 },
+        ]
+      },
+      {
+        id: 'bb_live',
+        cat: 'social',
+        name: 'Bolo / BB Live',
+        nameAr: 'بولو / بي بي لايف',
+        icon: 'fa-solid fa-headphones',
+        gradient: 'from-teal-400 to-emerald-600',
+        idLabel: 'معرّف الحساب (ID)',
+        idPlaceholder: 'أدخل رقم المعرّف ID',
+        packages: [
+          { name: 'شحن 2$', price: 2.00 },
+          { name: 'شحن 5$', price: 5.00 },
+          { name: 'شحن 10$', price: 10.00 },
+        ]
+      },
+      {
+        id: 'yoyo',
+        cat: 'social',
+        name: 'YoYo Voice Chat',
+        nameAr: 'يويو - دردشة صوتية جماعية',
+        icon: 'fa-solid fa-microphone-stand',
+        gradient: 'from-purple-500 to-indigo-600',
+        idLabel: 'YoYo ID',
+        idPlaceholder: 'أدخل رقم YoYo ID',
+        packages: [
+          { name: 'شحن 2$', price: 2.00 },
+          { name: 'شحن 5$', price: 5.00 },
+          { name: 'شحن 10$', price: 10.00 },
+          { name: 'شحن 25$', price: 25.00 },
+        ]
+      },
+      {
+        id: 'litmatch',
+        cat: 'social',
+        name: 'Litmatch',
+        nameAr: 'ليت ماتش - ألماس Litmatch',
+        icon: 'fa-solid fa-fire-flame-curved',
+        gradient: 'from-pink-500 to-orange-500',
+        idLabel: 'Litmatch ID',
+        idPlaceholder: 'أدخل معرّف Litmatch',
+        packages: [
+          { name: '150 Diamonds', price: 2.00 },
+          { name: '400 Diamonds', price: 5.00 },
+          { name: '850 Diamonds', price: 10.00 },
+        ]
+      },
+      {
+        id: 'cocolive',
+        cat: 'social',
+        name: 'Coco Live',
+        nameAr: 'كوكو لايف - عملات Coins',
+        icon: 'fa-solid fa-video-plus',
+        gradient: 'from-rose-500 to-amber-500',
+        idLabel: 'Coco Live ID',
+        idPlaceholder: 'أدخل رقم Coco ID',
+        packages: [
+          { name: 'شحن 2$', price: 2.00 },
+          { name: 'شحن 5$', price: 5.00 },
+          { name: 'شحن 10$', price: 10.00 },
+        ]
+      },
+      {
+        id: 'meetme',
+        cat: 'social',
+        name: 'MeetMe Live',
+        nameAr: 'ميت مي - كريدت MeetMe',
+        icon: 'fa-solid fa-user-group',
+        gradient: 'from-blue-500 to-violet-600',
+        idLabel: 'MeetMe Username / ID',
+        idPlaceholder: 'أدخل اسم المستخدم أو ID',
+        packages: [
+          { name: '250 Credits', price: 2.50 },
+          { name: '600 Credits', price: 5.50 },
+          { name: '1300 Credits', price: 11.00 },
+        ]
+      },
+      {
+        id: 'olive',
+        cat: 'social',
+        name: 'Olive Live',
+        nameAr: 'أوليف - دردشة فيديو Coins',
+        icon: 'fa-solid fa-leaf',
+        gradient: 'from-lime-500 to-emerald-600',
+        idLabel: 'Olive ID',
+        idPlaceholder: 'أدخل معرّف أوليف',
+        packages: [
+          { name: 'شحن 2$', price: 2.00 },
+          { name: 'شحن 5$', price: 5.00 },
+          { name: 'شحن 10$', price: 10.00 },
+        ]
+      },
+      {
+        id: 'starlive',
+        cat: 'social',
+        name: 'Star Live / Voice',
+        nameAr: 'ستار لايف - غرف صوتية',
+        icon: 'fa-solid fa-star-of-life',
+        gradient: 'from-amber-400 to-pink-600',
+        idLabel: 'Star Live ID',
+        idPlaceholder: 'أدخل رقم المعرّف ID',
+        packages: [
+          { name: 'شحن 2$', price: 2.00 },
+          { name: 'شحن 5$', price: 5.00 },
+          { name: 'شحن 10$', price: 10.00 },
+        ]
+      },
+      {
+        id: 'marketing',
+        cat: 'social',
+        name: 'Meta & WhatsApp Ads',
+        nameAr: 'إعلانات رسمية (إنستا/فيس/واتساب)',
+        icon: 'fa-solid fa-bullhorn',
+        gradient: 'from-blue-600 to-emerald-500',
+        idLabel: 'رابط الصفحة أو رقم واتساب بزنس',
+        idPlaceholder: 'رابط عام فقط (بدون كلمة مرور)',
+        packages: [
+          { name: 'حملة إعلانية ممولة - 10$', price: 10.00 },
+          { name: 'حملة إعلانية ممولة - 25$', price: 25.00 },
+          { name: 'حملة إعلانية ممولة - 50$', price: 50.00 },
+        ]
+      },
+
+      // 3. بطاقات الهدايا والاشتراكات (Gift Cards & Subscriptions)
+      {
+        id: 'gplay',
+        cat: 'cards',
+        name: 'Google Play',
+        nameAr: 'بطاقات جوجل بلاي (أمريكي/تركي)',
+        icon: 'fa-brands fa-google-play',
+        gradient: 'from-emerald-500 to-cyan-600',
+        idLabel: 'البريد أو واتساب لاستلام الكود',
+        idPlaceholder: 'مثال: email@example.com',
+        packages: [
+          { name: 'بطاقة 5$ (أمريكي)', price: 5.20 },
+          { name: 'بطاقة 10$ (أمريكي)', price: 10.30 },
+          { name: 'بطاقة 25$ (أمريكي)', price: 25.50 },
+          { name: 'بطاقة 50$ (أمريكي)', price: 50.50 },
+        ]
+      },
+      {
+        id: 'itunes',
+        cat: 'cards',
+        name: 'Apple / iTunes',
+        nameAr: 'بطاقات آبل / آيتونز',
+        icon: 'fa-brands fa-apple',
+        gradient: 'from-slate-600 to-slate-800',
+        idLabel: 'البريد أو واتساب لاستلام الكود',
+        idPlaceholder: 'مثال: email@example.com',
+        packages: [
+          { name: 'بطاقة 5$', price: 5.20 },
+          { name: 'بطاقة 10$', price: 10.30 },
+          { name: 'بطاقة 25$', price: 25.50 },
+          { name: 'بطاقة 50$', price: 50.50 },
+        ]
+      },
+      {
+        id: 'psn',
+        cat: 'cards',
+        name: 'PlayStation (PSN)',
+        nameAr: 'بطاقات بلايستيشن',
+        icon: 'fa-brands fa-playstation',
+        gradient: 'from-blue-600 to-indigo-800',
+        idLabel: 'البريد أو واتساب لاستلام الكود',
+        idPlaceholder: 'مثال: email@example.com',
+        packages: [
+          { name: 'PSN 10$ (US)', price: 10.50 },
+          { name: 'PSN 20$ (US)', price: 20.50 },
+          { name: 'PSN 50$ (US)', price: 50.50 },
+        ]
+      },
+      {
+        id: 'xbox',
+        cat: 'cards',
+        name: 'Xbox Game Pass',
+        nameAr: 'إكس بوكس / جيم باس',
+        icon: 'fa-brands fa-xbox',
+        gradient: 'from-green-600 to-emerald-800',
+        idLabel: 'البريد أو واتساب لاستلام الكود',
+        idPlaceholder: 'مثال: email@example.com',
+        packages: [
+          { name: 'Xbox Gift Card 10$', price: 10.40 },
+          { name: 'Xbox Gift Card 25$', price: 25.50 },
+          { name: 'Game Pass Ultimate (شهر)', price: 14.99 },
+        ]
+      },
+      {
+        id: 'steam',
+        cat: 'cards',
+        name: 'Steam Wallet',
+        nameAr: 'بطاقات ستيم (Steam)',
+        icon: 'fa-brands fa-steam',
+        gradient: 'from-slate-700 to-blue-900',
+        idLabel: 'البريد أو واتساب لاستلام الكود',
+        idPlaceholder: 'مثال: email@example.com',
+        packages: [
+          { name: 'Steam 5$', price: 5.30 },
+          { name: 'Steam 10$', price: 10.50 },
+          { name: 'Steam 20$', price: 20.80 },
+          { name: 'Steam 50$', price: 51.00 },
+        ]
+      },
+      {
+        id: 'streaming',
+        cat: 'cards',
+        name: 'Netflix / Spotify / Shahid',
+        nameAr: 'نتفلكس • سبوتيفاي • شاهد • يوتيوب',
+        icon: 'fa-solid fa-film',
+        gradient: 'from-red-600 to-rose-800',
+        idLabel: 'البريد الإلكتروني للحساب',
+        idPlaceholder: 'مثال: user@email.com',
+        packages: [
+          { name: 'Netflix (شهر - بروفايل)', price: 3.50 },
+          { name: 'Spotify Premium (شهر)', price: 3.00 },
+          { name: 'Shahid VIP (شهر)', price: 3.50 },
+          { name: 'YouTube Premium (شهر)', price: 3.00 },
+        ]
+      },
+
+      // 4. رصيد وباقات الاتصالات والإنترنت (Telecom)
+      {
+        id: 'syriatel',
+        cat: 'telecom',
+        name: 'Syriatel',
+        nameAr: 'سيريتل - رصيد وكاش وباقات',
+        icon: 'fa-solid fa-signal',
+        gradient: 'from-red-500 to-rose-600',
+        idLabel: 'رقم هاتف سيريتل (093 / 098 / 099)',
+        idPlaceholder: 'مثال: 093xxxxxxx',
+        packages: [
+          { name: 'رصيد / كاش بقيمة 2$', price: 2.00 },
+          { name: 'رصيد / كاش بقيمة 5$', price: 5.00 },
+          { name: 'رصيد / كاش بقيمة 10$', price: 10.00 },
+        ]
+      },
+      {
+        id: 'mtn',
+        cat: 'telecom',
+        name: 'MTN Syria',
+        nameAr: 'MTN سوريا - رصيد وباقات',
+        icon: 'fa-solid fa-tower-cell',
+        gradient: 'from-amber-400 to-yellow-500',
+        idLabel: 'رقم هاتف MTN (094 / 095 / 096)',
+        idPlaceholder: 'مثال: 094xxxxxxx',
+        packages: [
+          { name: 'رصيد / باقة بقيمة 2$', price: 2.00 },
+          { name: 'رصيد / باقة بقيمة 5$', price: 5.00 },
+          { name: 'رصيد / باقة بقيمة 10$', price: 10.00 },
+        ]
+      },
+      {
+        id: 'internet',
+        cat: 'telecom',
+        name: 'Internet Cards',
+        nameAr: 'بطاقات إنترنت وبث محلي',
+        icon: 'fa-solid fa-wifi',
+        gradient: 'from-cyan-500 to-emerald-500',
+        idLabel: 'اسم المستخدم أو رقم الهاتف',
+        idPlaceholder: 'أدخل الرقم أو المعرّف',
+        packages: [
+          { name: 'باقة إنترنت 10 جيجا', price: 3.00 },
+          { name: 'باقة إنترنت 25 جيجا', price: 6.50 },
+          { name: 'باقة إنترنت 50 جيجا', price: 12.00 },
+        ]
+      }
+    ];
+
+    // ====== FORMATTING HELPERS ======
+    function formatUSD(amount) {
+      return '$' + Number(amount).toFixed(2);
+    }
+
+    function formatSYP(usdAmount) {
+      const syp = Math.round(usdAmount * exchangeRate);
+      return syp.toLocaleString('en-US') + ' ل.س';
+    }
+
+    function formatPrice(usdAmount) {
+      return currentCurrency === 'USD' ? formatUSD(usdAmount) : formatSYP(usdAmount);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2400);
+    }
+
+    // ====== RENDER SERVICES GRID ======
+    function renderServices() {
+      const grid = document.getElementById('services-grid');
+      const empty = document.getElementById('empty-state');
+      const q = searchQuery.trim().toLowerCase();
+
+      const filtered = services.filter(s => {
+        const matchCat = activeCategory === 'all' || s.cat === activeCategory;
+        const matchQuery = !q ||
+          s.name.toLowerCase().includes(q) ||
+          s.nameAr.toLowerCase().includes(q) ||
+          s.packages.some(p => p.name.toLowerCase().includes(q));
+        return matchCat && matchQuery;
+      });
+
+      document.getElementById('results-count').textContent = `${filtered.length} خدمة`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.innerHTML = filtered.map(s => {
+        const minPrice = Math.min(...s.packages.map(p => p.price));
+        return `
+          <div onclick="openProductModal('${s.id}')" class="card-hover cursor-pointer bg-navy-700 border border-slate-700/80 rounded-2xl p-3.5 flex flex-col justify-between gap-3">
+            <div>
+              <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${s.gradient} flex items-center justify-center text-white text-xl shadow-md mb-3">
+                <i class="${s.icon}"></i>
+              </div>
+              <h3 class="font-bold text-white text-xs sm:text-sm leading-snug line-clamp-2">${s.nameAr}</h3>
+              <p class="text-[10px] text-slate-400 mt-0.5 truncate">${s.name}</p>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-slate-700/60">
+              <span class="text-[10px] text-slate-400">يبدأ من</span>
+              <span class="text-xs font-extrabold text-emerald-400">${formatPrice(minPrice)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ====== CATEGORY & SEARCH ======
+    function filterCategory(cat) {
+      activeCategory = cat;
+      const titles = {
+        all: 'جميع الخدمات',
+        games: 'الألعاب الإلكترونية',
+        social: 'برامج التواصل والبث المباشر',
+        cards: 'بطاقات الهدايا والاشتراكات',
+        telecom: 'رصيد وباقات الاتصالات والإنترنت'
+      };
+      document.getElementById('results-title').textContent = titles[cat] || 'جميع الخدمات';
+
+      document.querySelectorAll('.cat-tab').forEach(btn => {
+        if (btn.dataset.cat === cat) {
+          btn.className = 'cat-tab active shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-emerald-500 text-navy-950';
+        } else {
+          btn.className = 'cat-tab shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-navy-700 text-slate-300 border border-slate-700 hover:border-emerald-500/50';
+        }
+      });
+      renderServices();
+    }
+
+    function handleSearch(val) {
+      searchQuery = val;
+      document.getElementById('clear-search').classList.toggle('hidden', !val);
+      renderServices();
+    }
+
+    function clearSearch() {
+      document.getElementById('search-input').value = '';
+      handleSearch('');
+    }
+
+    // ====== NAVIGATION TABS ======
+    function switchTab(tab) {
+      ['home', 'categories', 'track'].forEach(t => {
+        document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('text-emerald-400');
+        btn.classList.add('text-slate-400');
+      });
+      const activeNav = document.getElementById('nav-' + tab);
+      if (activeNav) {
+        activeNav.classList.remove('text-slate-400');
+        activeNav.classList.add('text-emerald-400');
+      }
+      if (tab === 'track') renderRecentOrders();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ====== CURRENCY & RATE ======
+    function updateRateUI() {
+      const formatted = exchangeRate.toLocaleString('en-US');
+      document.getElementById('header-rate').textContent = formatted;
+      document.getElementById('banner-rate').textContent = formatted;
+      document.getElementById('currency-label').textContent = currentCurrency === 'USD' ? 'USD $' : 'SYP ل.س';
+    }
+
+    function toggleCurrency() {
+      currentCurrency = currentCurrency === 'USD' ? 'SYP' : 'USD';
+      localStorage.setItem('elite_currency', currentCurrency);
+      updateRateUI();
+      renderServices();
+      renderCart();
+      if (selectedService) updateModalPrice();
+    }
+
+    function openRateModal() {
+      document.getElementById('rate-input').value = exchangeRate;
+      document.getElementById('rate-modal').classList.remove('hidden');
+      document.getElementById('rate-modal').classList.add('flex');
+    }
+
+    function closeRateModal() {
+      document.getElementById('rate-modal').classList.add('hidden');
+      document.getElementById('rate-modal').classList.remove('flex');
+    }
+
+    function saveExchangeRate() {
+      const val = parseInt(document.getElementById('rate-input').value);
+      if (!val || val < 100) {
+        showToast('يرجى إدخال سعر صرف صحيح');
+        return;
+      }
+      exchangeRate = val;
+      localStorage.setItem('elite_rate', exchangeRate);
+      updateRateUI();
+      renderServices();
+      renderCart();
+      closeRateModal();
+      showToast('تم تحديث سعر الصرف بنجاح');
+    }
+
+    // ====== PRODUCT MODAL ======
+    function openProductModal(id) {
+      selectedService = services.find(s => s.id === id);
+      if (!selectedService) return;
+      selectedPackageIndex = 0;
+
+      const iconEl = document.getElementById('modal-icon');
+      iconEl.className = `w-12 h-12 rounded-2xl bg-gradient-to-br ${selectedService.gradient} flex items-center justify-center text-white text-xl shadow-lg`;
+      iconEl.innerHTML = `<i class="${selectedService.icon}"></i>`;
+
+      document.getElementById('modal-title').textContent = selectedService.nameAr;
+      document.getElementById('modal-subtitle').textContent = selectedService.name;
+      document.getElementById('modal-id-label').textContent = `2. ${selectedService.idLabel}:`;
+      document.getElementById('modal-account-id').value = '';
+      document.getElementById('modal-account-id').placeholder = selectedService.idPlaceholder;
+      document.getElementById('modal-notes').value = '';
+
+      renderModalPackages();
+      updateModalPrice();
+
+      document.getElementById('product-modal').classList.remove('hidden');
+      document.getElementById('product-modal').classList.add('flex');
+    }
+
+    function closeProductModal() {
+      document.getElementById('product-modal').classList.add('hidden');
+      document.getElementById('product-modal').classList.remove('flex');
+    }
+
+    function renderModalPackages() {
+      const container = document.getElementById('modal-packages');
+      container.innerHTML = selectedService.packages.map((p, i) => {
+        const active = i === selectedPackageIndex;
+        return `
+          <button type="button" onclick="selectPackage(${i})" class="text-right p-3 rounded-xl border transition ${active ? 'border-emerald-500 bg-emerald-500/15' : 'border-slate-700 bg-navy-900 hover:border-slate-500'}">
+            <div class="font-bold text-xs sm:text-sm text-white">${p.name}</div>
+            <div class="flex items-center justify-between mt-1">
+              <span class="text-xs font-extrabold text-emerald-400">${formatUSD(p.price)}</span>
+              <span class="text-[10px] text-cyan-400">${formatSYP(p.price)}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectPackage(i) {
+      selectedPackageIndex = i;
+      renderModalPackages();
+      updateModalPrice();
+    }
+
+    function updateModalPrice() {
+      const pkg = selectedService.packages[selectedPackageIndex];
+      document.getElementById('modal-price-usd').textContent = formatUSD(pkg.price);
+      document.getElementById('modal-price-syp').textContent = `(${formatSYP(pkg.price)})`;
+    }
+
+    function addSelectedToCart() {
+      const accId = document.getElementById('modal-account-id').value.trim();
+      if (!accId) {
+        document.getElementById('modal-account-id').focus();
+        showToast('يرجى إدخال معرّف الحساب (ID) أولاً');
+        return false;
+      }
+      const pkg = selectedService.packages[selectedPackageIndex];
+      const notes = document.getElementById('modal-notes').value.trim();
+
+      cart.push({
+        uid: Date.now() + Math.random(),
+        serviceId: selectedService.id,
+        serviceName: selectedService.nameAr,
+        packageName: pkg.name,
+        price: pkg.price,
+        accountId: accId,
+        notes,
+        qty: 1
+      });
+      saveCart();
+      renderCart();
+      closeProductModal();
+      showToast('تمت الإضافة إلى سلة الطلبات');
+      return true;
+    }
+
+    function instantOrderSelected() {
+      if (addSelectedToCart()) {
+        openCartDrawer();
+      }
+    }
+
+    // ====== CART & CHECKOUT ======
+    function saveCart() {
+      localStorage.setItem('elite_cart', JSON.stringify(cart));
+      const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+      document.getElementById('cart-badge').textContent = totalQty;
+      const bottomBadge = document.getElementById('bottom-cart-badge');
+      bottomBadge.textContent = totalQty;
+      bottomBadge.classList.toggle('hidden', totalQty === 0);
+    }
+
+    function openCartDrawer() {
+      renderCart();
+      document.getElementById('cart-drawer').classList.remove('hidden');
+      document.getElementById('cart-drawer').classList.add('flex');
+    }
+
+    function closeCartDrawer() {
+      document.getElementById('cart-drawer').classList.add('hidden');
+      document.getElementById('cart-drawer').classList.remove('flex');
+    }
+
+    function updateQty(idx, delta) {
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      saveCart();
+      renderCart();
+    }
+
+    function removeCartItem(idx) {
+      cart.splice(idx, 1);
+      saveCart();
+      renderCart();
+    }
+
+    function renderCart() {
+      const container = document.getElementById('cart-items-container');
+      const form = document.getElementById('checkout-form');
+      const footer = document.getElementById('cart-footer');
+
+      if (cart.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12 text-slate-400">
+            <i class="fa-solid fa-cart-arrow-down text-4xl text-slate-600 mb-3"></i>
+            <p class="font-bold text-sm text-slate-300">سلة الطلبات فارغة</p>
+            <p class="text-xs mt-1">اختر لعبة أو تطبيق لإضافة طلبك</p>
+          </div>
+        `;
+        form.classList.add('hidden');
+        footer.classList.add('hidden');
+        return;
+      }
+
+      form.classList.remove('hidden');
+      footer.classList.remove('hidden');
+
+      let totalUSD = 0;
+      container.innerHTML = cart.map((item, idx) => {
+        const sub = item.price * item.qty;
+        totalUSD += sub;
+        return `
+          <div class="bg-navy-900 border border-slate-700 rounded-2xl p-3 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h4 class="font-bold text-white text-xs sm:text-sm">${item.serviceName}</h4>
+                <p class="text-xs text-emerald-400 font-semibold">${item.packageName}</p>
+                <p class="text-[11px] text-slate-400 mt-0.5">المعرّف: <span class="text-slate-200">${item.accountId}</span></p>
+                ${item.notes ? `<p class="text-[10px] text-slate-500">ملاحظة: ${item.notes}</p>` : ''}
+              </div>
+              <button onclick="removeCartItem(${idx})" class="text-rose-400 hover:text-rose-300 p-1">
+                <i class="fa-solid fa-trash-can text-xs"></i>
+              </button>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-slate-800">
+              <div class="flex items-center gap-2 bg-navy-800 rounded-lg p-1">
+                <button onclick="updateQty(${idx}, -1)" class="w-6 h-6 rounded bg-navy-700 text-white text-xs font-bold">-</button>
+                <span class="text-xs font-bold w-5 text-center">${item.qty}</span>
+                <button onclick="updateQty(${idx}, 1)" class="w-6 h-6 rounded bg-navy-700 text-white text-xs font-bold">+</button>
+              </div>
+              <div class="text-left">
+                <span class="text-xs font-extrabold text-emerald-400">${formatUSD(sub)}</span>
+                <span class="text-[10px] text-cyan-400 mr-1">(${formatSYP(sub)})</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('cart-total-usd').textContent = formatUSD(totalUSD);
+      document.getElementById('cart-total-syp').textContent = formatSYP(totalUSD);
+    }
+
+    function submitOrderWhatsApp() {
+      if (cart.length === 0) return;
+      const custName = document.getElementById('cust-name').value.trim();
+      const custPhone = document.getElementById('cust-phone').value.trim();
+      const custTx = document.getElementById('cust-tx').value.trim() || 'لم يُدخل بعد';
+
+      if (!custName || !custPhone) {
+        showToast('يرجى إدخال اسم العميل ورقم واتساب');
+        return;
+      }
+
+      const orderId = 'ORD-' + Math.floor(100000 + Math.random() * 900000);
+      const totalUSD = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+      const totalSYP = Math.round(totalUSD * exchangeRate).toLocaleString('en-US');
+
+      const newOrder = {
+        id: orderId,
+        date: new Date().toLocaleString('ar-SY'),
+        customer: custName,
+        phone: custPhone,
+        paymentMethod: 'شام كاش (Sham Cash)',
+        txRef: custTx,
+        totalUSD,
+        totalSYP: totalSYP + ' ل.س',
+        status: 'قيد المراجعة',
+        items: [...cart]
+      };
+
+      orders.unshift(newOrder);
+      localStorage.setItem('elite_orders', JSON.stringify(orders));
+
+      // Build WhatsApp Message
+      let msg = `*طلب شحن جديد - متجر النخبة*\n`;
+      msg += `رقم الطلب: *${orderId}*\n`;
+      msg += `العميل: ${custName}\n`;
+      msg += `رقم التواصل: ${custPhone}\n`;
+      msg += `طريقة الدفع: شام كاش (Sham Cash)\n`;
+      msg += `رقم العملية/الحوالة: ${custTx}\n`;
+      msg += `--------------------\n`;
+      cart.forEach((item, idx) => {
+        msg += `${idx + 1}. ${item.serviceName} (${item.packageName}) × ${item.qty}\n`;
+        msg += `   المعرّف: ${item.accountId}\n`;
+        if (item.notes) msg += `   ملاحظة: ${item.notes}\n`;
+      });
+      msg += `--------------------\n`;
+      msg += `الإجمالي: *${formatUSD(totalUSD)}* (${totalSYP} ل.س)`;
+
+      cart = [];
+      saveCart();
+      renderCart();
+      closeCartDrawer();
+      showToast(`تم إنشاء الطلب ${orderId} بنجاح`);
+
+      const waUrl = `https://wa.me/${STORE_WHATSAPP}?text=${encodeURIComponent(msg)}`;
+      window.open(waUrl, '_blank');
+      switchTab('track');
+    }
+
+    // ====== ORDER TRACKING ======
+    function renderRecentOrders() {
+      const list = document.getElementById('recent-orders-list');
+      if (orders.length === 0) {
+        list.innerHTML = `<div class="text-center py-8 bg-navy-700/40 rounded-2xl border border-slate-800 text-xs text-slate-400">لا توجد طلبات مسجلة على هذا الجهاز بعد.</div>`;
+        return;
+      }
+
+      list.innerHTML = orders.map(o => `
+        <div class="bg-navy-700 border border-slate-700 rounded-2xl p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-emerald-400 text-sm">${o.id}</span>
+            <span class="text-[10px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30 px-2.5 py-1 rounded-full">${o.status}</span>
+          </div>
+          <div class="text-xs text-slate-300">${o.items.map(i => `${i.serviceName} (${i.packageName})`).join(' • ')}</div>
+          <div class="flex items-center justify-between text-[11px] text-slate-400 pt-2 border-t border-slate-700/60">
+            <span>${o.date}</span>
+            <span class="font-bold text-white">${formatUSD(o.totalUSD)} (${o.totalSYP})</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function searchOrder() {
+      const code = document.getElementById('track-input').value.trim().toUpperCase();
+      const box = document.getElementById('track-result');
+      if (!code) return;
+      const found = orders.find(o => o.id === code);
+      box.classList.remove('hidden');
+      if (found) {
+        box.innerHTML = `
+          <div class="bg-navy-900 border border-emerald-500/40 rounded-xl p-3.5 text-xs space-y-1.5">
+            <div class="flex justify-between font-bold">
+              <span class="text-emerald-400">${found.id}</span>
+              <span class="text-amber-400">${found.status}</span>
+            </div>
+            <p class="text-slate-300">العميل: ${found.customer}</p>
+            <p class="text-slate-300">الإجمالي: ${formatUSD(found.totalUSD)} (${found.totalSYP})</p>
+            <p class="text-slate-400">رقم العملية: ${found.txRef}</p>
+          </div>
+        `;
+      } else {
+        box.innerHTML = `<div class="bg-rose-500/10 border border-rose-500/30 text-rose-400 rounded-xl p-3 text-xs font-bold">لم يتم العثور على طلب بهذا الرقم على هذا الجهاز.</div>`;
+      }
+    }
+
+    function clearOrderHistory() {
+      orders = [];
+      localStorage.removeItem('elite_orders');
+      renderRecentOrders();
+      showToast('تم مسح سجل الطلبات');
+    }
+
+    function copyShamCash() {
+      const tempInput = document.createElement('input');
+      tempInput.value = SHAM_CASH_ID;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      showToast('تم نسخ عنوان شام كاش بنجاح');
+    }
+
+    // ====== INIT ======
+    window.addEventListener('DOMContentLoaded', () => {
+      updateRateUI();
+      saveCart();
+      renderServices();
+    });
+  </script>
+</body>
+</html>
